@@ -24,32 +24,88 @@ function listAll(){
   show("All demo permissions",`I found ${apps.length} sample apps and ${items.filter(x=>!x.revoked).length} active permissions. This is fictional demo data.`,items);
 }
 function processCommand(raw){
-  const q=raw.toLowerCase().trim();if(!q)return;
-  $("commandInput").value="";
-  if(q.includes("reset")){apps=structuredClone(initialApps);save();show("Demo reset","All sample permissions have been restored.");return;}
-  if(q.includes("all")||q.includes("show")&&q.includes("permission")){listAll();return;}
-  const permission=["location","camera","microphone","photos","files"].find(p=>q.includes(p));
-  const revoke=/revoke|remove| बंद|हटा|रद्द/.test(q);
-  const app=apps.find(a=>q.includes(a.name.toLowerCase()));
-  if(revoke){
-    if(!permission||!app){show("One detail needed","To revoke a demo permission, say for example: Revoke location access for SocialChat.");return;}
-    if(!app.permissions.includes(permission[0].toUpperCase()+permission.slice(1))){show("No matching permission",`${app.name} does not have ${permission} in this sample dataset.`);return;}
-    const label=permission[0].toUpperCase()+permission.slice(1);
-    app.active=app.active.filter(p=>p!==label);save();
-    show("Demo permission revoked",`${label} access for ${app.name} has been turned off in the ONEHUB demo. No real device setting was changed.`,[{name:app.name,detail:label,revoked:true}]);return;
+  const q = raw.toLowerCase().trim();
+  if(!q) return;
+
+  $("commandInput").value = "";
+
+  if(q.includes("reset")){
+    apps = structuredClone(initialApps);
+    save();
+    show("Demo reset","All sample permissions have been restored.");
+    return;
   }
+
+  if(q.includes("revoke") || q.includes("remove") || q.includes("बंद") || q.includes("हटा") || q.includes("रद्द")){
+    const permission = ["location","camera","microphone","photos","files"]
+      .find(p => q.includes(p));
+
+    const app = apps.find(a => q.includes(a.name.toLowerCase()));
+
+    if(!permission || !app){
+      show("One detail needed","Say: Revoke location access for SocialChat.");
+      return;
+    }
+
+    const label = permission.charAt(0).toUpperCase() + permission.slice(1);
+
+    if(!app.permissions.includes(label)){
+      show("No matching permission",`${app.name} does not have ${label} in this sample dataset.`);
+      return;
+    }
+
+    if(!app.active.includes(label)){
+      show("Already revoked",`${label} access for ${app.name} is already turned off in this demo.`);
+      return;
+    }
+
+    app.active = app.active.filter(p => p !== label);
+    save();
+
+    show("Demo permission revoked",
+      `${label} access for ${app.name} has been turned off in the ONEHUB demo. No real device setting was changed.`,
+      [{name:app.name,detail:label,revoked:true}]
+    );
+    return;
+  }
+
+  if(q.includes("all") || (q.includes("show") && q.includes("permission"))){
+    listAll();
+    return;
+  }
+
+  const permission = ["location","camera","microphone","photos","files"]
+    .find(p => q.includes(p));
+
   if(permission){
-    const label=permission[0].toUpperCase()+permission.slice(1);
-    const matches=apps.filter(a=>a.active.includes(label)).map(a=>({name:a.name,detail:`${label} permission`,revoked:false}));
-    show(`${label} access`,matches.length?`${matches.length} sample app(s) currently have ${label.toLowerCase()} access.`:`No sample apps currently have ${label.toLowerCase()} access.`,matches);return;
+    const label = permission.charAt(0).toUpperCase() + permission.slice(1);
+
+    const matches = apps
+      .filter(a => a.active.includes(label))
+      .map(a => ({name:a.name,detail:`${label} permission`,revoked:false}));
+
+    show(`${label} access`,
+      matches.length
+        ? `${matches.length} sample app(s) currently have ${label.toLowerCase()} access.`
+        : `No sample apps currently have ${label.toLowerCase()} access.`,
+      matches
+    );
+    return;
   }
-  if(q.includes("explain")||q.includes("what is")||q.includes("meaning")){
-    show("Understanding permissions","An app permission is access an app requests to use a feature or data, such as your camera, microphone, photos, files or location. Only grant permissions when they are needed and make sense for the app.");return;
+
+  if(q.includes("explain") || q.includes("what is") || q.includes("meaning")){
+    show("Understanding permissions",
+      "An app permission is access an app requests to use a feature or data, such as your camera, microphone, photos, files or location. Only grant permissions when they are needed and make sense for the app.");
+    return;
   }
-  if(q.includes("hello")||q.includes("hi")||q.includes("नमस्ते")){
-    show("Hello!","Namaste! I am ONEHUB AI. Ask me which sample apps can access your location, camera, microphone, photos or files.");return;
+
+  if(q.includes("hello") || q.includes("hi") || q.includes("नमस्ते")){
+    show("Hello!","Namaste! I am ONEHUB AI. Ask me which sample apps can access your location, camera, microphone, photos or files.");
+    return;
   }
-  show("I couldn't match that command","Try: “Which apps have location access?”, “Show all app permissions”, or “Explain camera access”.");
+
+  show("I couldn't match that command",
+    "Try: Which apps have location access? Show all app permissions, or Revoke location access for SocialChat.");
 }
 function speak(text=lastResponse){
   if(!("speechSynthesis" in window)){ $("status").textContent="Speech output is not supported in this browser.";return;}
