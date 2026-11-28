@@ -120,7 +120,8 @@ $("micButton").addEventListener("click",()=>{
   if(!SR){$("status").textContent="Voice recognition is unavailable here. Use Chrome on desktop or type a command.";return;}
   const rec=new SR();rec.lang=$("language").value;rec.interimResults=false;rec.maxAlternatives=1;
   rec.onstart=()=>{$("micButton").classList.add("listening");$("micLabel").textContent="Listening…";$("status").textContent="Speak now.";};
-  rec.onresult=e=>{const heard=e.results[0][0].transcript;$("commandInput").value=heard;$("status").textContent=`Heard: “${heard}”`;processCommand(heard);speak();};
+  rec.onresult=e=>{const heard=e.results[0][0].transcript;$("responseTitle").textContent = "Voice Recognition Test";
+$("responseText").textContent = "Recognised: " + heard;$("commandInput").value=heard;$("status").textContent=`Heard: “${heard}”`;processCommand(heard);speak();};
   rec.onerror=e=>{$("status").textContent=`Voice input error: ${e.error}. You can type a command instead.`;};
   rec.onend=()=>{$("micButton").classList.remove("listening");$("micLabel").textContent="Tap to speak";};
   rec.start();
