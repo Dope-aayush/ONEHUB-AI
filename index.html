@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONEHUB AI | Voice Privacy Assistant</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">O</div><div><strong>ONEHUB AI</strong><small>VOICE PRIVACY ASSISTANT</small></div></div>
+      <div class="privacy-pill"><span></span> Demo mode · Data stays in this browser</div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">YOUR DIGITAL PRIVACY, SIMPLIFIED</p>
+      <h1>Just speak.<br><span>Know what your apps can access.</span></h1>
+      <p class="intro">Ask questions about app permissions in English or Hindi. ONEHUB explains the sample data and lets you manage demo permissions by voice.</p>
+    </section>
+
+    <section class="voice-card">
+      <div class="voice-head">
+        <div><p class="eyebrow">VOICE ASSISTANT</p><h2>How can I help?</h2></div>
+        <select id="language" aria-label="Voice language">
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">हिन्दी</option>
+        </select>
+      </div>
+      <button id="micButton" class="mic-button" aria-label="Start voice input"><span class="mic-icon">🎙</span><span id="micLabel">Tap to speak</span></button>
+      <p id="status" class="status" aria-live="polite">Ready when you are. Try asking about location access.</p>
+      <div class="or-divider"><span>OR TYPE A COMMAND</span></div>
+      <form id="commandForm" class="command-form">
+        <input id="commandInput" placeholder="e.g. Which apps can access my location?" autocomplete="off" />
+        <button type="submit">Ask</button>
+      </form>
+      <div class="examples">
+        <button data-command="Which apps have location access?">Location access</button>
+        <button data-command="Show all app permissions">All permissions</button>
+        <button data-command="Explain camera access">Camera access</button>
+        <button data-command="Revoke location access for SocialChat">Revoke demo access</button>
+      </div>
+    </section>
+
+    <section class="response-grid">
+      <article class="response-card">
+        <div class="section-title"><div><p class="eyebrow">ASSISTANT RESPONSE</p><h2 id="responseTitle">Your privacy overview</h2></div><span class="live-dot">● READY</span></div>
+        <p id="responseText" class="response-text">Your sample permission data is ready. Ask a question using your voice or the command box.</p>
+        <div id="resultList" class="result-list"></div>
+        <button id="speakAgain" class="text-button">▶ Read response aloud</button>
+      </article>
+      <article class="stats-card">
+        <p class="eyebrow">SAMPLE DEVICE</p><h2>Permission snapshot</h2>
+        <div class="stat"><span>Apps in demo</span><strong id="appCount">5</strong></div>
+        <div class="stat"><span>Active permissions</span><strong id="activeCount">8</strong></div>
+        <div class="stat"><span>Revoked in this demo</span><strong id="revokedCount">0</strong></div>
+        <p class="disclaimer">This is a prototype using fictional sample data. It does not inspect or change real Android, Windows, or app permissions.</p>
+        <button id="resetButton" class="reset-button">Reset demo data</button>
+      </article>
+    </section>
+    <footer>ONEHUB AI · Built for accessible digital privacy · Prototype v1.0</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
