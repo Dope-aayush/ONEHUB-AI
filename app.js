@@ -131,7 +131,124 @@ $("micButton").addEventListener("click",()=>{
 
   // Wait briefly so the user can see the recognised text
   setTimeout(() => {
-    processCommand(heard);
+   function processCommand(raw) {
+  const q = raw.toLowerCase().trim();
+  const normalized = q.replace(/[^a-z0-9]/g, "");
+
+  if (!q) return;
+
+  $("commandInput").value = "";
+
+  // Reset demo
+  if (normalized.includes("reset")) {
+    apps = structuredClone(initialApps);
+    save();
+    show("Demo reset", "All sample permissions have been restored.");
+    return;
+  }
+
+  // Detect revoke commands
+  const revoke =
+    /\b(revoke|remove|disable|turn off|switch off|block)\b/i.test(q) ||
+    /बंद|हटा|रद्द/.test(q);
+
+  // Identify permission
+  const permission = ["location", "camera", "microphone", "photos", "files"]
+    .find(p => normalized.includes(p));
+
+  // Identify app, ignoring spaces and punctuation
+  const app = apps.find(a => {
+    const appName = a.name.toLowerCase().replace(/[^a-z0-9]/g, "");
+    return normalized.includes(appName);
+  });
+
+  // REVOKE PERMISSION
+  if (revoke) {
+    if (!permission || !app) {
+      show(
+        "Command not understood",
+        "Please mention both the permission and app name. Example: Revoke location access for SocialChat."
+      );
+      return;
+    }
+
+    const label = permission.charAt(0).toUpperCase() + permission.slice(1);
+
+    if (!app.permissions.includes(label)) {
+      show("No matching permission",
+        `${app.name} does not have ${label} permission in this demo.`);
+      return;
+    }
+
+    if (!app.active.includes(label)) {
+      show("Already revoked",
+        `${label} access for ${app.name} is already turned off.`);
+      return;
+    }
+
+    app.active = app.active.filter(p => p !== label);
+
+    save();
+
+    show(
+      "Permission successfully revoked!",
+      `${label} access for ${app.name} has been turned off in the ONEHUB demo. No real device setting was changed.`,
+      [{name: app.name, detail: label, revoked: true}]
+    );
+
+    return;
+  }
+
+  // SHOW ALL PERMISSIONS
+  if (normalized.includes("all") ||
+      (normalized.includes("show") && normalized.includes("permission"))) {
+    listAll();
+    return;
+  }
+
+  // CHECK PERMISSION ACCESS
+  if (permission) {
+    const label = permission.charAt(0).toUpperCase() + permission.slice(1);
+
+    const matches = apps
+      .filter(a => a.active.includes(label))
+      .map(a => ({
+        name: a.name,
+        detail: `${label} permission`,
+        revoked: false
+      }));
+
+    show(
+      `${label} access`,
+      matches.length
+        ? `${matches.length} sample app(s) currently have ${label.toLowerCase()} access.`
+        : `No sample apps currently have ${label.toLowerCase()} access.`,
+      matches
+    );
+
+    return;
+  }
+
+  // EXPLAIN PERMISSIONS
+  if (q.includes("explain") || q.includes("what is") || q.includes("meaning")) {
+    show(
+      "Understanding permissions",
+      "An app permission allows an application to access features or data such as your camera, microphone, photos, files or location."
+    );
+    return;
+  }
+
+  // GREETING
+  if (q.includes("hello") || q.includes("hi") || q.includes("नमस्ते")) {
+    show("Hello!", "Namaste! I am ONEHUB AI. How can I help you?");
+    return;
+  }
+
+  show(
+    "Command not recognised",
+    "Try: Which apps have location access? Or Revoke location access for SocialChat."
+  );
+                                                            }
     speak();
   }, 1200);
 };
